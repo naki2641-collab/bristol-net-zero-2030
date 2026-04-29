@@ -40,7 +40,8 @@ st.caption(
 # Load model artifacts and historical data
 # ---------------------------------------------------------------------------
 
-FOLDER = Path("Final_Dataset")
+APP_DIR = Path(__file__).parent
+FOLDER = APP_DIR / "Final_Dataset"
 ARTIFACTS = FOLDER / "model_artifacts"
 TARGET_COL = "Territorial emissions (kt CO2e)"
 
@@ -66,19 +67,25 @@ def load_master():
     return df.sort_values("Year").reset_index(drop=True)
 
 
+import os, traceback
+
 try:
     sarimax_fit = load_model()
     selected_features = load_features()
     df_master = load_master()
-except FileNotFoundError as e:
-    st.error(
-        f"Could not load model artifacts. Make sure you have run "
-        f"`modeling_improved.ipynb` end-to-end (which writes the model and "
-        f"features to `{ARTIFACTS}/`) before starting this app.\n\n"
-        f"Missing: `{e.filename}`"
-    )
+except Exception as e:
+    st.error(f"Failed to load model artifacts: **{type(e).__name__}**: {e}")
+    st.code(traceback.format_exc())
+    st.write("**Diagnostic info:**")
+    st.write(f"- Current working directory: `{os.getcwd()}`")
+    st.write(f"- APP_DIR resolves to: `{APP_DIR}`")
+    st.write(f"- FOLDER resolves to: `{FOLDER}`")
+    st.write(f"- ARTIFACTS resolves to: `{ARTIFACTS}`")
+    st.write(f"- Does ARTIFACTS exist? `{ARTIFACTS.exists()}`")
+    if APP_DIR.exists():
+        st.write(f"- Contents of APP_DIR:")
+        st.write(sorted(os.listdir(APP_DIR)))
     st.stop()
-
 # ---------------------------------------------------------------------------
 # Sidebar — scenario controls
 # ---------------------------------------------------------------------------
